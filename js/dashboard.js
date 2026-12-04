@@ -426,3 +426,36 @@ const recargarModuloActivo = (seccion) => {
 };
 
 cargarConductores();
+
+// ==================== ACTUALIZACIÓN AUTOMÁTICA DE KPIs ====================
+function actualizarKPIs() {
+  const filasCond = document.querySelectorAll('#tabla-conductores tbody tr');
+  const disponibles = Array.from(filasCond).filter(tr => tr.textContent.toLowerCase().includes('disponible')).length;
+  const elCond = document.getElementById('kpi-conductores');
+  if (elCond) elCond.textContent = disponibles;
+
+  const filasVeh = document.querySelectorAll('#tabla-vehiculos tbody tr');
+  const operativos = Array.from(filasVeh).filter(tr => tr.textContent.toLowerCase().includes('disponible')).length;
+  const elVeh = document.getElementById('kpi-vehiculos');
+  if (elVeh) elVeh.textContent = operativos;
+
+  const filasRutas = document.querySelectorAll('#tabla-rutas tbody tr');
+  const elRutas = document.getElementById('kpi-rutas');
+  if (elRutas) elRutas.textContent = filasRutas.length;
+
+  const filasViajes = document.querySelectorAll('#tabla-programaciones tbody tr');
+  const activos = Array.from(filasViajes).filter(tr => {
+    const txt = tr.textContent.toLowerCase();
+    return txt.includes('programado') || txt.includes('en_transito') || txt.includes('en tránsito') || txt.includes('retrasado');
+  }).length;
+  const elViajes = document.getElementById('kpi-viajes');
+  if (elViajes) elViajes.textContent = activos;
+}
+
+['#tabla-conductores tbody', '#tabla-vehiculos tbody', '#tabla-rutas tbody', '#tabla-programaciones tbody'].forEach(sel => {
+  const target = document.querySelector(sel);
+  if (target) {
+    new MutationObserver(actualizarKPIs).observe(target, { childList: true, subtree: true });
+  }
+});
+document.addEventListener('DOMContentLoaded', actualizarKPIs);
